@@ -1642,9 +1642,9 @@ def literal_args(f, at):
     return " ".join(f"({Ty(t).literal(at[p])})" for p, t in f.params)
 
 
-def confirm_lemma(f, cex, req_text, ens_text, tag):
+def confirm_lemma(f, cex, req_text, ens_text, tag, unfolding=""):
     """No COUPLET without this one. AnTT checks that the input is allowed, that the two results differ, and that
-    both meet ensures."""
+    both meet ensures. `unfolding` names the specs that the proof may look inside. The statement stays the same."""
     args = literal_args(f, cex["inputs"])
     rt, r, s = Ty(f.ret), cex["r"], cex["s"]
     parts = [(fact, "omega") for p, t in f.params for fact in Ty(t).real_ranges(cex["inputs"][p])]
@@ -1653,8 +1653,10 @@ def confirm_lemma(f, cex, req_text, ens_text, tag):
               (f"{req_name(f)} ct cc {args}", proof_of(req_text)),
               (f"{ens_name(f)} ct cc {args} ({rt.literal(r)})", proof_of(ens_text)),
               (f"{ens_name(f)} ct cc {args} ({rt.literal(s)})", proof_of(ens_text))]
-    # AnTT works out take and drop by itself. For replicate it wants to be asked.
-    unfold = "unfolding replicate\n" if has_slice(f) else ""
+    # AnTT works out take and drop by itself. For replicate it wants to be asked. It refuses a name that comes twice,
+    # and dict.fromkeys drops those.
+    names = (["replicate"] if has_slice(f) else []) + unfolding.split()
+    unfold = f"unfolding {' '.join(dict.fromkeys(names))}\n" if names else ""
     return (f"pub couplet-confirm{tag}-{f.cname} {{𝓁}} : {ctx(f)} → "
             f"{' × '.join('(' + p + ')' for p, _ in parts)}\n"
             f"{unfold}"
@@ -2594,6 +2596,8 @@ def unknown_reason(failed, f):
 # Words that skip a proof, or look like they might. An attempt that uses one is refused before it's built.
 # A comment mark is here too: a lemma inside a comment gives no error, so it would pass for a proved one.
 BANNED = re.compile(r"unproved|axiom|postulate|proved\s*=\s*false|believe|sorry|admit|trust|\?|\{!|\{-|-\}", re.I)
+# A name on an `unfolding` line. Never two dashes in a row, since those can start a comment.
+NAME = r"[A-Za-z][A-Za-z0-9_]*([.-][A-Za-z0-9_]+)*"
 
 
 def valid_bytes(value):
@@ -2639,6 +2643,8 @@ def refused_attempt(a, f=None):
             return "each proof body, unfolding and import must fit on one line"
         if bad := BANNED.search(part):
             return f"uses {bad[0]}"
+    if a.get("unfolding") and not re.fullmatch(f"{NAME}( {NAME})*", a["unfolding"]):
+        return "unfolding takes only names, made of letters, digits, _, - and dots, with one space between two names"
     return None
 
 
@@ -2668,7 +2674,7 @@ def attempt_lemma(f, a, n, req, ens):
         def value(v):
             return {k: value(x) for k, x in v.items()} if isinstance(v, dict) else ("true" if v is True else "false" if v is False else v)
         cex = {"inputs": value(a["inputs"]), "r": value(a["r"]), "s": value(a["s"])}
-        return confirm_lemma(f, cex, req, ens, f"-attempt{n}"), cex
+        return confirm_lemma(f, cex, req, ens, f"-attempt{n}", a.get("unfolding", "")), cex
     head, _, _ = unique_head(f, f"attempt{n}", req)
     statement, clause = head.split("\n", 1)
     unfolding = f"\nunfolding {a['unfolding']}" if a.get("unfolding") else ""

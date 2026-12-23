@@ -1,0 +1,6 @@
+# The right pair, but nothing says to look inside `room`.
+[[attempt]]
+kind = "counterexample"
+inputs = { size = 5 }
+r = 1
+s = 2

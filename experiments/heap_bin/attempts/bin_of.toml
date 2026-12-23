@@ -5,3 +5,4 @@ kind = "counterexample"
 inputs = { size = 1025 }
 r = 65
 s = 96
+unfolding = "Rattle.heap.specs.Sizes.bin_size"

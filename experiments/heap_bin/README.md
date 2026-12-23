@@ -11,17 +11,9 @@ the library's own specs. The body is a simpler one, so the verdict says nothing 
 
 | bin_of's contract, copied into a small crate | Verdict | Why |
 |---|---|---|
-| `bin_of` | DRAFT | AnTT refused Couplet's proof that two results pass |
+| `bin_of` | COUPLET | for 1025 bytes, both bin 65 and bin 96 pass |
 
-The specs mark `bin_size` as `unfoldable`, so a tactic doesn't look inside it unless the proof says so. AnTT asks for
-the line `unfolding Rattle.heap.specs.Sizes.bin_size`. Couplet doesn't write that line, and
-[a saved attempt](attempts/bin_of.toml) with two results can't add it. Two pairs were refused for this: bins 1 and 0
-for 0 bytes, which `omega` found, and bins 65 and 96 for 1025 bytes, which the attempt gives.
-
-## What Rattle says about 1025 bytes
-
-This is not a Couplet verdict. Rattle proves two bodies with this contract that differ at 1025 bytes. The one here
-gives bin 96. Another one, in [run.sh](run.sh), gives bin 65. So the contract allows both.
+So the contract is loose for 1025 bytes. AnTT checked the pair, and Rattle verified a body that returns each one.
 
 - Bin 65 has blocks of 1280 bytes, the smallest that fit. The library's own code gives this one.
 - Bin 96 has the largest blocks, 262144 bytes. That is safe, but it wastes most of the block.
@@ -33,6 +25,12 @@ proof bounds memory or time."
 
 For 0 to 16 bytes, bins 0 and 1 both pass too, since each has blocks of 16 bytes. That is worked out by hand from the
 specs. Neither Rattle nor Couplet checked it here.
+
+## Where the pair comes from
+
+Couplet didn't find it. It comes from [a saved attempt](attempts/bin_of.toml), worked out by reading the specs. They
+mark `bin_size` as `unfoldable`, so a tactic doesn't look inside it unless the proof names it, and the attempt does
+that. The verdict was DRAFT before: Couplet's own proof doesn't name it, and an attempt with two results couldn't yet.
 
 ## Run it
 

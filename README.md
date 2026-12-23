@@ -313,9 +313,11 @@ existence, as above.
 When every strategy fails, Couplet tries the proof attempts in `attempts/<crate>/<contract name>.toml`,
 at most 3 per function. An attempt is either a proof body for Couplet's own uniqueness statement, or a
 counterexample that Couplet's own confirm lemma checks, so an attempt can't change what is proved. Keep the
-body and unfolding to one line each. Imports are plain `from .. use ..` lines. Couplet refuses
-holes, block comments and words like `unproved` or `axiom` in any case before building. Every attempt and AnTT's answer goes to `work/attempts.log`. An accepted attempt counts only if
-the final build passes. The attempts so far are in `attempts/`; no model API is called.
+body to one line. Imports are plain `from .. use ..` lines. Both kinds can name specs for AnTT to look
+inside, in `unfolding`. It takes only names, made of letters, digits, `_`, `-` and dots, with a space between two.
+Couplet refuses holes, block comments and words like `unproved` or `axiom` in any case before building. Every
+attempt and AnTT's answer goes to `work/attempts.log`. An accepted attempt counts only if the final build
+passes. The attempts so far are in `attempts/`; no model API is called.
 
 ```toml
 [[attempt]]
@@ -323,6 +325,7 @@ kind = "counterexample"          # or leave kind out and give: body = "grind (hr
 inputs = { a = 0, b = 256 }
 r = 1
 s = 0
+unfolding = "Rattle.my_crate.specs.size_of"   # only if AnTT has to look inside a spec
 ```
 
 ## Related work

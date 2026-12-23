@@ -1,0 +1,7 @@
+# 5 bytes fit in 1 block of 16, and in 2.
+[[attempt]]
+kind = "counterexample"
+inputs = { size = 5 }
+r = 1
+s = 2
+unfolding = "Rattle.shut_spec.specs.room"

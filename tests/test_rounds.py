@@ -239,6 +239,27 @@ body = "over the limit"
             c.log_attempt(c.HERE / "cases/slices", fn, 1, {"author": date(2026, 1, 1)}, "refused")
             self.assertEqual(json.loads(c.ATTEMPT_LOG.read_text())["author"], "2026-01-01")
 
+    def test_unfolding_takes_only_names(self):
+        fn, = c.read_functions("pub fn id(x: u8) -> u8 ensures { true } { x }")
+        pair = {"kind": "counterexample", "inputs": {"x": 5}, "r": 1, "s": 2}
+        for attempt in [pair, {"body": "grind (hr, hs)"}]:
+            for good in ["room", "Rattle.heap.specs.Sizes.bin_size", "room bin_size", "Thread-pinned"]:
+                self.assertIsNone(c.refused_attempt(dict(attempt, unfolding=good), fn), good)
+            for bad in ["room -- more", "room--more", "room -", "room = rooms", "room, rooms", "(room)", "room; rooms",
+                        "room  rooms", " room", "room ", "room\trooms", "room.", ".", "1", "_", "◌+◌", ["room"], 1, 0]:
+                self.assertTrue(c.refused_attempt(dict(attempt, unfolding=bad), fn), bad)
+
+    def test_a_pair_opens_the_specs_it_names_and_changes_nothing_else(self):
+        for source, x, line in [("pub fn id(x: u8) -> u8 { x }", 5, "unfolding room replicate"),
+                                ("pub fn size(x: &[u8]) -> usize { 0 }", [0], "unfolding replicate room")]:
+            fn, = c.read_functions(source.replace("{", "ensures { true } {"))
+            pair = {"kind": "counterexample", "inputs": {"x": x}, "r": 1, "s": 2}
+            text, _ = c.attempt_lemma(fn, dict(pair, unfolding="room replicate room"), 1, "Unit", "")
+            statement, names, proof = text.split("\n")
+            self.assertEqual(names, line)
+            plain, _ = c.attempt_lemma(fn, pair, 1, "Unit", "")
+            self.assertEqual([statement, proof], [part for part in plain.split("\n") if part != "unfolding replicate"])
+
 
 class Slices(unittest.TestCase):
     def test_lengths_follow_each_parameter_up_to_the_limit(self):

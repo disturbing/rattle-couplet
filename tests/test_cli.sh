@@ -736,12 +736,17 @@ printf '[[attempt]\n' > "$attempts/long_prefix.toml"
 COUPLET_ATTEMPTS="$tmp/attempts" ./couplet check cases/slices > "$tmp/attempts.txt" 2>&1
 check "a broken attempts file exits 2 with no traceback" test "$?" -eq 2 -a -z "$(grep Traceback "$tmp/attempts.txt")" -a -n "$(grep "can't read .*toml" "$tmp/attempts.txt")"
 
-# A loose contract with a saved attempt that hides its own lemma: the import opens a comment, and the body closes it.
+# Six functions with the same loose contract. AnTT has to look inside a spec to see that, so each has a saved attempt.
 cp -r cases/shut_spec/attempts "$(attempts_for cases/shut_spec)"
 COUPLET_ATTEMPTS="$tmp/attempts" COUPLET_ATTEMPT_LOG="$tmp/shut_spec.log" ./couplet check cases/shut_spec > "$tmp/shut_spec.txt" 2>/dev/null
 attempt() {  # attempt FUNCTION VERDICT ANSWER: the verdict, and what the log says about the function's attempt
   grep -q "::$1  *$2 " "$tmp/shut_spec.txt" && grep "\"function\": \"$1\"" "$tmp/shut_spec.log" | grep -q "$3"
 }
+check "a right pair counts when it names the spec to open" attempt right_pair COUPLET "verdict stands"
+check "without the name the same pair is DRAFT" attempt no_name DRAFT "refused by AnTT.*write the line .unfolding"
+check "a wrong pair is still refused by AnTT" attempt wrong_pair DRAFT "refused by AnTT.*20 < room 1"
+check "a name that isn't there is refused by AnTT" attempt unknown_name DRAFT "refused by AnTT.*rooms. is not a definition"
+check "more than a name is refused before building" attempt free_text DRAFT "refused before building: unfolding takes only names"
 check "an attempt that hides its lemma in a comment is refused" attempt hidden DRAFT "refused before building: uses -}"
 
 # Bytes that aren't text give one line about this crate, not a traceback.

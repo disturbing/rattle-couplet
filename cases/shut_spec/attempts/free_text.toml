@@ -1,0 +1,7 @@
+# More than a name.
+[[attempt]]
+kind = "counterexample"
+inputs = { size = 5 }
+r = 1
+s = 2
+unfolding = "Rattle.shut_spec.specs.room -- and more"

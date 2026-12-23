@@ -12,6 +12,7 @@ What it can do:
 - `--private` checks helpers inside a crate. It finds zlib's `header::same_run` loose.
 - `strengthen` tries one extra condition on a contract without touching the crate.
 - `accept --keep` holds one part of a loose contract fixed, and proves it again on every check.
+- A saved attempt with two results can name the specs that AnTT has to look inside. AnTT still checks the pair.
 
 ONE-LINERs that were wrong before:
 - A struct with the same name elsewhere in the file, or `u8` renamed to another type. Now Rattle checks each
