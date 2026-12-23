@@ -1,0 +1,5 @@
+# As for trailing_zeros_u8.
+
+[[attempt]]
+imports = ["from native.Bits use test_bit_def, test_bit-mod-two-pow, zero-test_bit"]
+body = "grind (rg_x_0, rgr0, rgs0, hr, hs, test_bit-mod-two-pow res_s in_x res_r, test_bit-mod-two-pow res_r in_x res_s, zero-test_bit res_r, zero-test_bit res_s, test_bit_def in_x res_r, test_bit_def in_x res_s)"

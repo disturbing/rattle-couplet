@@ -1,0 +1,5 @@
+# As for trailing_zeros_u8, with 255 - x in place of x. This is the second try: the first didn't import the minus sign.
+
+[[attempt]]
+imports = ["from native.Bits use test_bit_def, test_bit-mod-two-pow, zero-test_bit", "from RattleGenerated.Prelude use ◌-◌"]
+body = "grind (rg_x_0, rgr0, rgs0, hr, hs, test_bit-mod-two-pow res_s (255 - in_x) res_r, test_bit-mod-two-pow res_r (255 - in_x) res_s, zero-test_bit res_r, zero-test_bit res_s, test_bit_def (255 - in_x) res_r, test_bit_def (255 - in_x) res_s)"

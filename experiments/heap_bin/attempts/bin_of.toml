@@ -1,0 +1,7 @@
+# 1025 bytes. Bin 65 is the smallest that fits. Bin 96 is the last one.
+
+[[attempt]]
+kind = "counterexample"
+inputs = { size = 1025 }
+r = 65
+s = 96
