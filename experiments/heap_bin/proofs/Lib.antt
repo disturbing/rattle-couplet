@@ -1,0 +1,18 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌^◌
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.heap.specs.Sizes use bin_size
+from native.Bool use eqb, ltb
+from std.Bool use cond
+from std.Path use refl, ◌≡◌
+
+-- A tactic can't look inside heap's `bin_size`, so this tells it what `bin_size` computes.
+pub bin_size-is : (bin : ℕ) → bin_size bin ≡
+    cond (eqb bin 0) 16
+      (cond (ltb bin 65) (bin * 16) ((5 + (bin - 65) % 4) * (256 * 2 ^ ((bin - 65) / 4))))
+unfolding bin_size
+bin_size-is bin = refl
+
+pub ruleset default_tactic = (auto, bin_size-is)

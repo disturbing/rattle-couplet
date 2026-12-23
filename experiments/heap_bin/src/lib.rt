@@ -1,0 +1,13 @@
+#![targets("x86_64-linux")]
+
+// bin_of's contract, copied from library/heap/src/size.rt. Only the import's name differs: `heap_specs` for `specs`.
+// check_contract.py compares the two. The body isn't the library's: above 1024 bytes it always picks the last bin.
+
+ghost { use Rattle.heap.specs as heap_specs };
+
+pub fn bin_of(size: usize) -> usize
+    requires { size ≤ heap_specs.max_size }
+    ensures { heap_specs.IsBinFor size result × (size ≤ 1024 → heap_specs.IsTightBin size result) }
+{
+    if size <= 1024 { (size + 15) / 16 } else { 96 }
+}

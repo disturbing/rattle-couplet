@@ -1,6 +1,6 @@
 #![targets("x86_64-linux")]
 
-// Nine bit counts and moves of `u8` from Rattle's core library, each behind one plain function.
+// Nine bit counts and moves from Rattle's core library, for u8, u16, u32 and u64. Each is behind one plain function.
 // Every ensures is the library's own text, with the type, the width and the import names filled in.
 // check_wrappers.py compares them with the library's source.
 
@@ -67,6 +67,201 @@ pub fn leading_ones_u8(x: u8) -> u32
 pub fn trailing_ones_u8(x: u8) -> u32
     ensures {
         let bits = widths.of8 usize_bits in
+        bit_specs.TrailingZeros bits (bit_order.complement bits (bit_order.itself bits x)) result
+    }
+{
+    x.trailing_ones()
+}
+
+pub fn count_ones_u16(x: u16) -> u32
+    ensures { (result ≡ bit_specs.count_ones 16 x) × result ≤ 16 }
+{
+    x.count_ones()
+}
+
+pub fn leading_zeros_u16(x: u16) -> u32
+    ensures { bit_specs.LeadingZeros 16 x result }
+{
+    x.leading_zeros()
+}
+
+pub fn trailing_zeros_u16(x: u16) -> u32
+    ensures { bit_specs.TrailingZeros 16 x result }
+{
+    x.trailing_zeros()
+}
+
+pub fn rotate_left_u16(x: u16, amount: u32) -> u16
+    ensures { result ≡ bit_specs.rotate_left 16 x amount }
+{
+    x.rotate_left(amount)
+}
+
+pub fn rotate_right_u16(x: u16, amount: u32) -> u16
+    ensures { result ≡ bit_specs.rotate_right 16 x amount }
+{
+    x.rotate_right(amount)
+}
+
+pub fn swap_bytes_u16(x: u16) -> u16
+    ensures {
+        (bit_specs.little_endian 2 result ≡ bit_specs.big_endian 2 x)
+        × (bit_specs.big_endian 2 result ≡ bit_specs.little_endian 2 x)
+    }
+{
+    x.swap_bytes()
+}
+
+pub fn count_zeros_u16(x: u16) -> u32
+    ensures {
+        let bits = widths.of16 usize_bits in result + bit_specs.count_ones bits (bit_order.itself bits x) ≡ bits
+    }
+{
+    x.count_zeros()
+}
+
+pub fn leading_ones_u16(x: u16) -> u32
+    ensures {
+        let bits = widths.of16 usize_bits in
+        bit_specs.LeadingZeros bits (bit_order.complement bits (bit_order.itself bits x)) result
+    }
+{
+    x.leading_ones()
+}
+
+pub fn trailing_ones_u16(x: u16) -> u32
+    ensures {
+        let bits = widths.of16 usize_bits in
+        bit_specs.TrailingZeros bits (bit_order.complement bits (bit_order.itself bits x)) result
+    }
+{
+    x.trailing_ones()
+}
+
+pub fn count_ones_u32(x: u32) -> u32
+    ensures { (result ≡ bit_specs.count_ones 32 x) × result ≤ 32 }
+{
+    x.count_ones()
+}
+
+pub fn leading_zeros_u32(x: u32) -> u32
+    ensures { bit_specs.LeadingZeros 32 x result }
+{
+    x.leading_zeros()
+}
+
+pub fn trailing_zeros_u32(x: u32) -> u32
+    ensures { bit_specs.TrailingZeros 32 x result }
+{
+    x.trailing_zeros()
+}
+
+pub fn rotate_left_u32(x: u32, amount: u32) -> u32
+    ensures { result ≡ bit_specs.rotate_left 32 x amount }
+{
+    x.rotate_left(amount)
+}
+
+pub fn rotate_right_u32(x: u32, amount: u32) -> u32
+    ensures { result ≡ bit_specs.rotate_right 32 x amount }
+{
+    x.rotate_right(amount)
+}
+
+pub fn swap_bytes_u32(x: u32) -> u32
+    ensures {
+        (bit_specs.little_endian 4 result ≡ bit_specs.big_endian 4 x)
+        × (bit_specs.big_endian 4 result ≡ bit_specs.little_endian 4 x)
+    }
+{
+    x.swap_bytes()
+}
+
+pub fn count_zeros_u32(x: u32) -> u32
+    ensures {
+        let bits = widths.of32 usize_bits in result + bit_specs.count_ones bits (bit_order.itself bits x) ≡ bits
+    }
+{
+    x.count_zeros()
+}
+
+pub fn leading_ones_u32(x: u32) -> u32
+    ensures {
+        let bits = widths.of32 usize_bits in
+        bit_specs.LeadingZeros bits (bit_order.complement bits (bit_order.itself bits x)) result
+    }
+{
+    x.leading_ones()
+}
+
+pub fn trailing_ones_u32(x: u32) -> u32
+    ensures {
+        let bits = widths.of32 usize_bits in
+        bit_specs.TrailingZeros bits (bit_order.complement bits (bit_order.itself bits x)) result
+    }
+{
+    x.trailing_ones()
+}
+
+pub fn count_ones_u64(x: u64) -> u32
+    ensures { (result ≡ bit_specs.count_ones 64 x) × result ≤ 64 }
+{
+    x.count_ones()
+}
+
+pub fn leading_zeros_u64(x: u64) -> u32
+    ensures { bit_specs.LeadingZeros 64 x result }
+{
+    x.leading_zeros()
+}
+
+pub fn trailing_zeros_u64(x: u64) -> u32
+    ensures { bit_specs.TrailingZeros 64 x result }
+{
+    x.trailing_zeros()
+}
+
+pub fn rotate_left_u64(x: u64, amount: u32) -> u64
+    ensures { result ≡ bit_specs.rotate_left 64 x amount }
+{
+    x.rotate_left(amount)
+}
+
+pub fn rotate_right_u64(x: u64, amount: u32) -> u64
+    ensures { result ≡ bit_specs.rotate_right 64 x amount }
+{
+    x.rotate_right(amount)
+}
+
+pub fn swap_bytes_u64(x: u64) -> u64
+    ensures {
+        (bit_specs.little_endian 8 result ≡ bit_specs.big_endian 8 x)
+        × (bit_specs.big_endian 8 result ≡ bit_specs.little_endian 8 x)
+    }
+{
+    x.swap_bytes()
+}
+
+pub fn count_zeros_u64(x: u64) -> u32
+    ensures {
+        let bits = widths.of64 usize_bits in result + bit_specs.count_ones bits (bit_order.itself bits x) ≡ bits
+    }
+{
+    x.count_zeros()
+}
+
+pub fn leading_ones_u64(x: u64) -> u32
+    ensures {
+        let bits = widths.of64 usize_bits in
+        bit_specs.LeadingZeros bits (bit_order.complement bits (bit_order.itself bits x)) result
+    }
+{
+    x.leading_ones()
+}
+
+pub fn trailing_ones_u64(x: u64) -> u32
+    ensures {
+        let bits = widths.of64 usize_bits in
         bit_specs.TrailingZeros bits (bit_order.complement bits (bit_order.itself bits x)) result
     }
 {
