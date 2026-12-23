@@ -1,0 +1,20 @@
+from RattleGenerated.Prelude use ThisTarget
+mod Couplet ⦃this_target : ThisTarget⦄ where
+
+from RattleGenerated.Prelude use Bool, false, inl, inr, true, ℕ, ◌≡◌, ◌≢◌, ◌≤◌, ◌<◌, ◌⊎◌, refl
+from RattleDescriptions.Calls use ThisCall
+from RattleOwnership.Formula.Forms use Trivial
+from Rattle.std_bits.contracts use count_ones_u8-ensures, count_ones_u8-requires
+from Prim.Native.Nat use suc, zero
+
+pub count_ones_u8-input {𝓁} : (ct : Trivial {𝓁}) (cc : ThisCall) → (5 < 256) × (count_ones_u8-requires ct cc (5))
+count_ones_u8-input ct cc = (omega, grind)
+
+pub count_ones_u8-allows-2 {𝓁} : (ct : Trivial {𝓁}) (cc : ThisCall) → (2 < 4294967296) × (count_ones_u8-ensures ct cc (5) 2)
+count_ones_u8-allows-2 ct cc = (omega, grind)
+
+pub count_ones_u8-refuses-3 {𝓁} : (ct : Trivial {𝓁}) (cc : ThisCall) → (3 < 4294967296) × (count_ones_u8-ensures ct cc (5) 3 → ⊥)
+count_ones_u8-refuses-3 ct cc = (omega, λ met. grind (met))
+
+pub count_ones_u8-no-others {𝓁} : (ct : Trivial {𝓁}) (cc : ThisCall) → ((other : ℕ) → other < 4294967296 → count_ones_u8-ensures ct cc (5) other → (other ≡ 2))
+count_ones_u8-no-others ct cc = (λ other fits met. grind (fits, met))
