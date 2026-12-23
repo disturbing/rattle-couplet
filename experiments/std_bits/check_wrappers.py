@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Checks that a crate is nothing but plain wrappers around nine of core's functions on u8. Builds nothing.
 
-It takes each contract from the library's own source, writes the only wrapper that is allowed, and compares. So a
+It takes each contract from the library's own source, writes the only wrappers that are allowed, and compares. So a
 `requires`, a `spec`, a call to something else or a body that works the answer out can't get through.
 Run it in a copy of Couplet inside a Rattle checkout: python3 experiments/std_bits/check_wrappers.py [crate folder]"""
 import re, sys
@@ -21,6 +21,10 @@ CALLS = {
                     {"T": "u8", "bits_of": "specs::Numbers::BitOrder::itself",
                      "width": "specs::Numbers::Int::Widths::of8"}),
 }
+# Core's specs that the contracts use, each with its short name in the wrappers.
+SHORT = {"Numbers.Bits": "bit_specs", "Numbers.BitOrder": "bit_order", "Numbers.Int.Widths": "widths"}
+HEAD = '#![targets("x86_64-linux")]' + "".join(
+    f" ghost {{ use Rattle.core.specs.{module} as {name} }};" for module, name in SHORT.items())
 BUILD = 'load("//bazel:rules.bzl", "rattle_library") rattle_library(name = "NAME")'
 
 
@@ -30,7 +34,7 @@ def tidy(text):
 
 
 def allowed_wrappers():
-    """For each of the nine, the wrapper that says and does just what the library's function does."""
+    """The nine wrappers that say and do just what the library's functions do."""
     imports = re.findall(r"(?m)^pub use Rattle\.core\.specs\.([\w.]+) as (\w+)$", (CORE / "specs/Lib.antt").read_text())
     modules = {short: module for module, short in imports}   # like bits -> Numbers.Bits
     found = {}
@@ -46,30 +50,23 @@ def allowed_wrappers():
                 raise SystemExit(f"{file} has {m[1]} twice, or with more clauses than ensures")
             contract = re.sub(r"\$(\w+)", lambda w: words[w[1]], text[m.end():end]).replace("::", ".")
             contract = re.sub(r"\bself\b", "x", contract)
-            contract = re.sub(r"\bspecs\.(\w+)", lambda w: "Rattle.core.specs." + modules.get(w[1], w[1]), contract)
+            contract = re.sub(r"\bspecs\.(\w+)", lambda w: "specs." + modules.get(w[1], w[1]), contract)
+            for module, name in SHORT.items():
+                contract = contract.replace(f"specs.{module}.", f"{name}.")
             arguments = ", ".join(re.findall(r"(\w+):", m[2]))
             found[m[1]] = tidy(f"pub fn {m[1]}_u8(x: u8{m[2]}) -> {m[3].replace('$T', words['T'])} ensures {{ {contract} }} "
                                f"{{ x.{m[1]}({arguments}) }}")
-    return found
+    return [found[name] for name in NAMES]
 
 
 def problems(crate):
-    """What is wrong with the wrappers in this crate folder, one line each. Empty if nothing is."""
-    text, wrong = strip_comments((crate / "src/lib.rt").read_text(), antt=True), []
-    # Write each import name out in full, then drop the imports.
-    use = re.compile(r"ghost \{ use (Rattle\.core\.specs\.[\w.]+) as (\w+) \};")
-    for module, name in use.findall(text):
-        text = re.sub(rf"\b{name}\.", module + ".", text)
-    head, *functions = re.split(r"(?=\bpub fn )", tidy(re.sub(r"ghost \{ use [\w.]+ as \w+ \};", "", text)))
-    if not re.fullmatch(r"#!\[targets\(.*\)\] ?", head):
-        wrong.append(f"src/lib.rt starts with more than its target and imports of core's specs: {head}")
-    allowed = allowed_wrappers()
-    got = [tidy(f) for f in functions]
-    for name in NAMES:
-        if got.count(allowed[name]) != 1:
-            mine = [g for g in got if g.startswith(f"pub fn {name}_u8(")]
-            wrong.append(f"{name}_u8 isn't the library's contract around one call.\n    want {allowed[name]}\n    have {mine}")
-    wrong += [f"not one of the nine wrappers: {g}" for g in got if g not in allowed.values()]
+    """What is wrong with this crate, one line each. Empty if nothing is."""
+    want = [HEAD, *allowed_wrappers()]
+    text = re.sub(r"(?m)^\s*//.*$", "", (crate / "src/lib.rt").read_text())   # only whole lines of comment are allowed
+    have = re.split(r" (?=pub fn )", tidy(text))
+    wrong = [f"missing: {w}" for w in want if w not in have] + [f"not allowed: {h}" for h in have if h not in want]
+    if len(have) > len(want):
+        wrong.append("lib.rt has something twice, or something extra")
     files = sorted(str(p.relative_to(crate)) for d in ("src", "specs", "proofs", "lemmas") for p in (crate / d).rglob("*"))
     if files != ["proofs/Lib.antt", "src/lib.rt"]:
         wrong.append(f"the crate has other source files: {files}")

@@ -44,6 +44,7 @@ class Refused(unittest.TestCase):
         self.assertTrue(self.crate(bits, "ghost { use Rattle.std_bits.specs.Bits as bit_specs };"))
         self.assertTrue(self.crate(bits, bits + "\nghost { from Rattle.std_bits.specs.Bits use ◌≡◌ };"))
         self.assertTrue(self.crate(bits, bits + "\ntrait Counts { fn count_ones(self) -> u32; }"))
+        self.assertTrue(self.crate(bits, bits.replace("Bits", "Decimal") + "\n" + bits))
 
     def test_something_assumed(self):
         name = 'name = "std_bits"'
