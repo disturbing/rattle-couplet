@@ -43,8 +43,8 @@ ensures { heap_specs.IsBinFor size result × (size ≤ 1024 → heap_specs.IsTig
 - **Couplet's verdict:** COUPLET, "size=1025 → both 65 and 96 pass; Rattle verified bodies returning 65 and 96". This is
   for [bin_of's contract, copied into a small crate](../heap_bin/README.md).
 
-The library's maintainers [confirmed](https://github.com/rattle-foundation/rattle/issues/233) that this contract says
-too little above 1024 bytes, and they want it tightened. The library's own code still picks the smallest block that
+A maintainer of the library [confirmed](https://github.com/rattle-foundation/rattle/issues/233) that this contract says
+too little above 1024 bytes, and wants it tightened. The library's own code still picks the smallest block that
 fits, bin 65 here. So it's a loose contract, not a bug.
 
 ## Two readings of `equal_bytes`

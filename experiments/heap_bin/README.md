@@ -21,8 +21,8 @@ assistant, checked the pair, and Rattle verified a body for each. The crate's ow
 - Bin 96 has the largest blocks, 262144 bytes. That is safe, but it wastes most of the block.
 
 Up to 1024 bytes the contract also asks for the smallest block that fits. Above that, it only asks for a block with
-room. The library's maintainers [confirmed](https://github.com/rattle-foundation/rattle/issues/233) that this says too
-little, and they want it tightened. The library's own code still picks the smallest block that fits. So it's a loose
+room. A maintainer of the library [confirmed](https://github.com/rattle-foundation/rattle/issues/233) that this says too
+little, and wants it tightened. The library's own code still picks the smallest block that fits. So it's a loose
 contract, not a bug.
 
 For 0 to 16 bytes, bins 0 and 1 both pass too, since each has blocks of 16 bytes. That is worked out by hand from the
