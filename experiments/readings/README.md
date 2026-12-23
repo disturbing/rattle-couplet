@@ -18,8 +18,8 @@ These readings explain contracts. They don't report bugs.
 `specs.`, `heap_specs.` and `bit_specs.` only say where a name comes from.
 
 Couplet's verdict is about every input, not only the one shown. ONE-LINER: at most one result passes. COUPLET: two
-different results pass for some input. DRAFT: Couplet couldn't decide. In its words, `omega` is one of AnTT's
-provers, and a body is a function's code.
+different results pass for some input. In its words, `omega` is one of AnTT's provers, and a body is a function's
+code. For `bin_of` and `equal_bytes`, Couplet was given the two results, and AnTT checked them.
 
 ## At least three readings of `bin_of`
 
@@ -40,12 +40,12 @@ ensures { heap_specs.IsBinFor size result × (size ≤ 1024 → heap_specs.IsTig
 - **Input:** `size = 1025`.
 - **Allowed:** 65, 66 and 96. Their blocks have 1280, 1536 and 262144 bytes.
 - **Refused:** 64. Its blocks have 1024 bytes, one too few.
-- **Couplet's verdict:** DRAFT, "undecided: omega found no proof, and no counterexample it printed held up; 1 proof
-  attempt refused (see the attempt log)". On Couplet's branch `pair-unfolding`, where an attempt can name the spec to
-  look into, it is COUPLET, "size=1025 → both 65 and 96 pass; Rattle verified bodies returning 65 and 96".
+- **Couplet's verdict:** COUPLET, "size=1025 → both 65 and 96 pass; Rattle verified bodies returning 65 and 96". This is
+  for [bin_of's contract, copied into a small crate](../heap_bin/README.md).
 
-The library's maintainers confirmed that this contract says too little above 1024 bytes, and they want it tightened.
-The library's own code still picks the smallest bin with room, 65 here. So it's a loose contract, not a bug.
+The library's maintainers [confirmed](https://github.com/rattle-foundation/rattle/issues/233) that this contract says
+too little above 1024 bytes, and they want it tightened. The library's own code still picks the smallest block that
+fits, bin 65 here. So it's a loose contract, not a bug.
 
 ## Two readings of `equal_bytes`
 
