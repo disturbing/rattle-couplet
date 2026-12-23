@@ -1,0 +1,7 @@
+# There is no spec with this name.
+[[attempt]]
+kind = "counterexample"
+inputs = { size = 5 }
+r = 1
+s = 2
+unfolding = "Rattle.shut_spec.specs.rooms"

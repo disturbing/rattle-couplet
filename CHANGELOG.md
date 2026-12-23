@@ -12,6 +12,7 @@ What it can do:
 - `--private` checks helpers inside a crate. It finds zlib's `header::same_run` loose.
 - `strengthen` tries one extra condition on a contract without touching the crate.
 - `accept --keep` holds one part of a loose contract fixed, and proves it again on every check.
+- A saved attempt with two results can name the specs that AnTT has to look inside. AnTT still checks the pair.
 
 ONE-LINERs that were wrong before:
 - A struct with the same name elsewhere in the file, or `u8` renamed to another type. Now Rattle checks each
@@ -25,6 +26,9 @@ ONE-LINERs that were wrong before:
   a non-library dependency, has the word `file` or `include_str` anywhere but a comment on its
   own line. That is stricter than needed: a variable called `file` counts too. It is DRAFT too when Couplet
   can't tell what the crate is made of, say because a dependency has a build rule of its own.
+- A saved proof attempt that hid lemmas in a comment, its own or another function's. AnTT saw no lemma, so it gave
+  no error, and that passed for a proof. Now Couplet refuses block comments in an attempt. It also refuses extra
+  inputs and line breaks in the author's name, which could add a made-up line to the report.
 - A `spec` clause, or one about memory or IO, beside a plain `ensures`. Those are DRAFT now.
 
 Note, 2026-12-22: that last one changes a published verdict. `clauses::quiet` was ONE-LINER since 0.1.0 and is DRAFT now,
