@@ -29,8 +29,9 @@ refused=$(grep -c "goal returns.*⟦result ≡ 0⟧" work/std_bits_too_much.log)
 echo "result ≡ 0: Rattle refuses it at all four widths, and accepts the library's own contract"
 echo "result ≤ the width:"
 export COUPLET_LEDGER=$PWD/work/std_bits_ledger.json   # never made, so nothing counts as accepted
-./couplet check work/std_bits_too_little 2> /dev/null
-[ $? = 1 ] || failed "Couplet should say COUPLET here"
+./couplet check work/std_bits_too_little 2> work/std_bits_too_little.log | tee work/std_bits_too_little.txt
+loose=$(grep -c "count_ones_u[0-9]* *COUPLET " work/std_bits_too_little.txt)
+[ "$loose" = 4 ] || failed "Couplet should say COUPLET at all four widths: see work/std_bits_too_little.log"
 
 echo; echo "== The library's contracts, checked through the wrappers"
 # Couplet looks for proof attempts in a folder named after the crate's path.

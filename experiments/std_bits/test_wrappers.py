@@ -8,10 +8,12 @@ from check_wrappers import HERE, WIDTHS, problems
 class Refused(unittest.TestCase):
     def crate(self, old="", new="", file="src/lib.rt", within=""):
         """A copy of the crate with one piece of text changed, inside one function if `within` names it.
-        Gives what the script says about the copy."""
+        A file that the crate doesn't have is made, empty. Gives what the script says about the copy."""
         with tempfile.TemporaryDirectory() as folder:
             copy = Path(folder) / "crate"
             shutil.copytree(HERE, copy)
+            (copy / file).parent.mkdir(exist_ok=True)
+            (copy / file).touch()
             text = (copy / file).read_text()
             start = text.index(f"pub fn {within}(") if within else 0
             end = text.index("\n}\n", start) if within else len(text)
@@ -52,6 +54,15 @@ class Refused(unittest.TestCase):
             self.refused(f"leading_zeros_{t}", ensures,
                          "spec { λ run. limited_to (λ _ _. no_effects) this-clauses run }")
 
+    def test_a_line_that_only_looks_like_a_comment(self):
+        # In a contract `//x` is a name. This one says "if the impossible is true, then ...", which asks for nothing.
+        # Rattle accepts a wrong body with it.
+        self.refused("count_ones_u8", "ensures { (result ≡ bit_specs.count_ones 8 x) × result ≤ 8 }", """ensures {
+        (
+        //x : ⊥) → (
+        result ≡ bit_specs.count_ones 8 x) × result ≤ 8
+    }""")
+
     def test_another_width(self):
         self.refused("count_ones_u16", "x: u16", "x: u8")
         self.refused("count_zeros_u64", "widths.of64", "widths.of32")
@@ -63,6 +74,18 @@ class Refused(unittest.TestCase):
         self.assertTrue(self.crate(bits, bits + "\nghost { from Rattle.std_bits.specs.Bits use ◌≡◌ };"))
         self.assertTrue(self.crate(bits, bits + "\ntrait Counts { fn count_ones(self) -> u32; }"))
         self.assertTrue(self.crate(bits, bits.replace("Bits", "Decimal") + "\n" + bits))
+
+    def test_something_more_or_missing(self):
+        first = """pub fn count_ones_u8(x: u8) -> u32
+    ensures { (result ≡ bit_specs.count_ones 8 x) × result ≤ 8 }
+{
+    x.count_ones()
+}
+"""
+        self.assertTrue(self.crate(first, ""))
+        self.assertTrue(self.crate(first, first + "\npub fn extra() {}\n"))
+        self.assertTrue(self.crate(file="src/other.rt"))
+        self.assertTrue(self.crate(file="specs/Lib.antt"))
 
     def test_something_assumed(self):
         name = 'name = "std_bits"'

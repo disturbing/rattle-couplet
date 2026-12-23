@@ -23,7 +23,8 @@ CALLS = {
 }
 # Core's specs that the contracts use, each with its short name in the wrappers.
 SHORT = {"Numbers.Bits": "bit_specs", "Numbers.BitOrder": "bit_order", "Numbers.Int.Widths": "widths"}
-HEAD = '#![targets("x86_64-linux")]' + "".join(
+FIRST_LINE = '#![targets("x86_64-linux")]'
+HEAD = FIRST_LINE + "".join(
     f" ghost {{ use Rattle.core.specs.{module} as {name} }};" for module, name in SHORT.items())
 BUILD = 'load("//bazel:rules.bzl", "rattle_library") rattle_library(name = "NAME")'
 
@@ -31,6 +32,13 @@ BUILD = 'load("//bazel:rules.bzl", "rattle_library") rattle_library(name = "NAME
 def tidy(text):
     """One space between words and none just inside brackets, so only the words count."""
     return re.sub(r"(?<=[(\[]) | (?=[)\]])", "", " ".join(text.split()))
+
+
+def code(crate):
+    """lib.rt without the comments right under its first line. A comment anywhere else stays in, so it can't match:
+    inside a contract `//x` isn't a comment but a name, and could change what the contract says."""
+    text = (crate / "src/lib.rt").read_text()
+    return tidy(re.sub(rf"\A{re.escape(FIRST_LINE)}\n\s*(//.*\n)+", FIRST_LINE + "\n", text))
 
 
 def fill_in(contract, t, n):
@@ -72,8 +80,7 @@ def allowed_wrappers():
 def problems(crate):
     """What is wrong with this crate, one line each. Empty if nothing is."""
     want = [HEAD, *allowed_wrappers()]
-    text = re.sub(r"(?m)^\s*//.*$", "", (crate / "src/lib.rt").read_text())   # only whole lines of comment are allowed
-    have = re.split(r" (?=pub fn )", tidy(text))
+    have = re.split(r" (?=pub fn )", code(crate))
     wrong = [f"missing: {w}" for w in want if w not in have] + [f"not allowed: {h}" for h in have if h not in want]
     if len(have) > len(want):
         wrong.append("lib.rt has something twice, or something extra")

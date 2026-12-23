@@ -1,27 +1,30 @@
-# Nine bit contracts from Rattle's core library
+# Nine bit functions from Rattle's core library
 
-How many results does each contract in core's `num/bits.rt` and `num/counting.rt` allow? Couplet won't check
-`library/core` itself, because its build file sets `unproved`. So this crate has nine small wrappers for `u8`.
-Each one makes a single call to the library's function and has the library's contract, word for word.
+Core's `num/bits.rt` and `num/counting.rt` have nine functions that count, find or move the bits of a number.
+How many results does each contract allow? Couplet won't check `library/core` itself, because its build file sets
+`unproved`. So this crate has 36 small wrappers, the nine functions for `u8`, `u16`, `u32` and `u64`.
+Each one makes a single call to the library's function and has the library's own contract, with only the type, the
+width and a few names filled in: `self` is `x`, and the specs have shorter names.
 
 ## Results
 
-All nine contracts allow at most one result for each input.
+All 36 contracts allow at most one result for each input.
 
-| The library's contract, checked through a wrapper | Verdict | What proved it |
-|---|---|---|
-| `count_ones` | ONE-LINER | `omega`, no help needed |
-| `count_zeros` | ONE-LINER | `omega`, no help needed |
-| `rotate_left` | ONE-LINER | `omega`, no help needed |
-| `rotate_right` | ONE-LINER | `omega`, no help needed |
-| `leading_zeros` | ONE-LINER | a saved proof attempt |
-| `leading_ones` | ONE-LINER | a saved proof attempt |
-| `swap_bytes` | ONE-LINER | a saved proof attempt |
-| `trailing_zeros` | ONE-LINER | a saved proof attempt |
-| `trailing_ones` | ONE-LINER | a saved proof attempt |
+| The library's contract, checked through a wrapper | `u8` | `u16` | `u32` | `u64` | What proved it |
+|---|---|---|---|---|---|
+| `count_ones` | ONE-LINER | ONE-LINER | ONE-LINER | ONE-LINER | `omega`, no help needed |
+| `count_zeros` | ONE-LINER | ONE-LINER | ONE-LINER | ONE-LINER | `omega`, no help needed |
+| `rotate_left` | ONE-LINER | ONE-LINER | ONE-LINER | ONE-LINER | `omega`, no help needed |
+| `rotate_right` | ONE-LINER | ONE-LINER | ONE-LINER | ONE-LINER | `omega`, no help needed |
+| `leading_zeros` | ONE-LINER | ONE-LINER | ONE-LINER | ONE-LINER | saved proof attempts |
+| `leading_ones` | ONE-LINER | ONE-LINER | ONE-LINER | ONE-LINER | saved proof attempts |
+| `swap_bytes` | ONE-LINER | ONE-LINER | ONE-LINER | ONE-LINER | saved proof attempts |
+| `trailing_zeros` | ONE-LINER | ONE-LINER | ONE-LINER | ONE-LINER | saved proof attempts |
+| `trailing_ones` | ONE-LINER | ONE-LINER | ONE-LINER | ONE-LINER | saved proof attempts |
 
-Every ONE-LINER has a proof AnTT checked. Without the [saved attempts](attempts), the last five are DRAFT.
-Each was accepted on the first try, except `trailing_ones`: its first try didn't import the minus sign.
+Every ONE-LINER has a proof AnTT checked. Without the [saved attempts](attempts), the last five rows are DRAFT.
+Those attempts were written for `u8` and then reused for the wider types, where each was accepted on its first try.
+For `u8` only `trailing_ones` needed a second one: the first didn't import the minus sign.
 
 `trailing_zeros` needed an idea: if two results differ, every bit below the larger one is 0, but the bit at the
 smaller one is 1. `trailing_ones` is the same with the bits flipped.
@@ -29,13 +32,13 @@ smaller one is 1. `trailing_ones` is the same with the bits flipped.
 ## Why this says something about the library
 
 - [check_wrappers.py](check_wrappers.py) reads the contracts from the library's source and fills in what its
-  macros fill in for `u8`. That gives the only wrappers it allows, and it refuses anything else in `lib.rt`.
+  macros fill in for each type. That gives the only wrappers it allows, and it refuses anything else in `lib.rt`.
 - Rattle proves each wrapper. So every result that the library's contract allows, the wrapper's allows too, and
   if the wrapper's allows only one, so does the library's.
 - It doesn't work the other way. A COUPLET here could just mean that the wrapper promises less than the library.
 
-Two wrong contracts show that both steps can say no. With `result ≡ 0` for `count_ones`, Rattle refuses the
-wrapper. With only `result ≤ 8`, Couplet says COUPLET: at `x = 0` both 1 and 0 pass.
+Two wrong contracts for `count_ones` show that both steps can say no. With `result ≡ 0`, Rattle refuses the
+wrapper for all four types. With only `result ≤ 8`, 16, 32 or 64, Couplet says COUPLET: at `x = 0` both 1 and 0 pass.
 
 ## Run it
 
@@ -45,13 +48,13 @@ In a copy of this repo inside a built Rattle checkout:
 experiments/std_bits/run.sh
 ```
 
-It checks the rules, tries the two wrong contracts and ends with the nine verdicts. `./couplet check` on its
+It checks the rules, tries the wrong contracts and ends with the 36 verdicts. `./couplet check` on its
 own doesn't find the saved attempts, because Couplet looks for them by the crate's path.
 
 ## Limits
 
-- Only `u8`, built only for `x86_64-linux`. The same macros write these functions for the wider types, and those
-  weren't checked.
+- Only these nine functions for these four types, built only for `x86_64-linux`. Core also has them for `usize`,
+  `u128` and the signed types, and it has `reverse_bits`, `from_le_bytes` and `to_le_bytes`. Those weren't checked.
 - One result isn't the right result. Couplet counts the results a contract allows. It doesn't say whether the
   library's code meets that contract.
 - Uniqueness says at most one result passes, not that one always exists.
