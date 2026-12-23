@@ -1,0 +1,64 @@
+# Five contracts, one input each. Written and committed before AnTT was asked about them for this experiment.
+#   allow    results that the contract should accept at this input, at most three
+#   refuse   one result that it should rule out
+#   others   whether it should accept more results than the ones in allow
+#
+# These aren't blind guesses. The specs were read first, and Couplet had already checked each contract. AnTT had
+# accepted six of these results before, at the same inputs: 65 and 96 for bin_of's contract, 0 and 1 for equal_bytes,
+# 0 and 64 for match_about.
+
+[[contract]]
+crate = "experiments/heap_bin"
+function = "bin_of"
+input = { size = 1025 }
+allow = [65, 66, 96]
+refuse = 64
+others = true
+why = """
+Blocks in bins 65, 66 and 96 have 1280, 1536 and 262144 bytes, so they all have room.
+So do the bins in between. Bin 64 has 1024, one byte short."""
+
+[[contract]]
+crate = "examples/zlib/bytes"
+function = "equal_bytes"
+input = { a = 0, b = 256 }
+allow = [0, 1]
+refuse = 2
+others = false
+why = """
+Lowest byte first, 0 is 0 0 0 0 0 0 0 0 and 256 is 0 1 0 0 0 0 0 0. The first byte is equal and the second isn't."""
+
+[[contract]]
+crate = "examples/zlib/bytes"
+function = "match_about"
+# s is 96 zeroes
+input = { a = 0, b = 0, most = 64, s = [
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+] }
+allow = [0, 64, 96]
+refuse = 97
+others = true
+why = """
+Both offsets are the same, so any number of bytes matches. Only the limit is left, and that is most + 32 = 96."""
+
+[[contract]]
+crate = "examples/bigger_fixed"
+function = "bigger"
+input = { x = 3, y = 7 }
+allow = [7]
+refuse = 3
+others = false
+why = """
+The result has to be 3 or 7, and at least as large as both."""
+
+[[contract]]
+crate = "experiments/std_bits"
+function = "count_ones_u8"
+input = { x = 5 }
+allow = [2]
+refuse = 3
+others = false
+why = """
+5 is 00000101 in binary, so it has two 1 bits."""

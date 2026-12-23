@@ -1,0 +1,23 @@
+from RattleGenerated.Prelude use ThisTarget
+mod Couplet ⦃this_target : ThisTarget⦄ where
+
+from RattleGenerated.Prelude use Bool, false, inl, inr, true, ℕ, ◌≡◌, ◌≢◌, ◌≤◌, ◌<◌, ◌⊎◌, refl
+from RattleDescriptions.Calls use ThisCall
+from RattleOwnership.Formula.Forms use Trivial
+from Rattle.bytes.contracts use equal_bytes-ensures, equal_bytes-requires
+from Prim.Native.Nat use suc, zero
+
+pub equal_bytes-input {𝓁} : (ct : Trivial {𝓁}) (cc : ThisCall) → (0 < 18446744073709551616) × (256 < 18446744073709551616) × (equal_bytes-requires ct cc (0) (256))
+equal_bytes-input ct cc = (omega, omega, grind)
+
+pub equal_bytes-allows-0 {𝓁} : (ct : Trivial {𝓁}) (cc : ThisCall) → (0 < 4294967296) × (equal_bytes-ensures ct cc (0) (256) 0)
+equal_bytes-allows-0 ct cc = (omega, grind)
+
+pub equal_bytes-allows-1 {𝓁} : (ct : Trivial {𝓁}) (cc : ThisCall) → (1 < 4294967296) × (equal_bytes-ensures ct cc (0) (256) 1)
+equal_bytes-allows-1 ct cc = (omega, grind)
+
+pub equal_bytes-refuses-2 {𝓁} : (ct : Trivial {𝓁}) (cc : ThisCall) → (2 < 4294967296) × (equal_bytes-ensures ct cc (0) (256) 2 → ⊥)
+equal_bytes-refuses-2 ct cc = (omega, λ met. grind (met))
+
+pub equal_bytes-no-others {𝓁} : (ct : Trivial {𝓁}) (cc : ThisCall) → ((other : ℕ) → other < 18446744073709551616 → equal_bytes-ensures ct cc (0) (256) other → (other ≡ 0) ⊎ (other ≡ 1))
+equal_bytes-no-others ct cc = (elim [ zero ↦ λ fits met. grind | suc zero ↦ λ fits met. grind | suc (suc more) ↦ λ fits met. grind (met) ])

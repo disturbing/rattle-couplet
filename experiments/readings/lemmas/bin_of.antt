@@ -1,0 +1,28 @@
+from RattleGenerated.Prelude use ThisTarget
+mod Couplet ⦃this_target : ThisTarget⦄ where
+
+from RattleGenerated.Prelude use Bool, false, inl, inr, true, ℕ, ◌≡◌, ◌≢◌, ◌≤◌, ◌<◌, ◌⊎◌, refl
+from RattleDescriptions.Calls use ThisCall
+from RattleOwnership.Formula.Forms use Trivial
+from Rattle.heap_bin.contracts use bin_of-ensures, bin_of-requires
+from Prim.Native.Nat use suc, zero
+
+pub bin_of-input {𝓁} : (ct : Trivial {𝓁}) (cc : ThisCall) → (1025 < 4294967296) × (bin_of-requires ct cc (1025))
+unfolding Rattle.heap.specs.Sizes.bin_size
+bin_of-input ct cc = (omega, grind)
+
+pub bin_of-allows-65 {𝓁} : (ct : Trivial {𝓁}) (cc : ThisCall) → (65 < 4294967296) × (bin_of-ensures ct cc (1025) 65)
+unfolding Rattle.heap.specs.Sizes.bin_size
+bin_of-allows-65 ct cc = (omega, grind)
+
+pub bin_of-allows-66 {𝓁} : (ct : Trivial {𝓁}) (cc : ThisCall) → (66 < 4294967296) × (bin_of-ensures ct cc (1025) 66)
+unfolding Rattle.heap.specs.Sizes.bin_size
+bin_of-allows-66 ct cc = (omega, grind)
+
+pub bin_of-allows-96 {𝓁} : (ct : Trivial {𝓁}) (cc : ThisCall) → (96 < 4294967296) × (bin_of-ensures ct cc (1025) 96)
+unfolding Rattle.heap.specs.Sizes.bin_size
+bin_of-allows-96 ct cc = (omega, grind)
+
+pub bin_of-refuses-64 {𝓁} : (ct : Trivial {𝓁}) (cc : ThisCall) → (64 < 4294967296) × (bin_of-ensures ct cc (1025) 64 → ⊥)
+unfolding Rattle.heap.specs.Sizes.bin_size
+bin_of-refuses-64 ct cc = (omega, λ met. grind (met))

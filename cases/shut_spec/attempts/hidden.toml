@@ -1,0 +1,4 @@
+# The import opens a comment and the body closes it, so AnTT would never see the lemmas in between.
+[[attempt]]
+imports = ["from Prim.Native.Nat use ◌+◌ {-"]
+body = "-}"

@@ -2,6 +2,7 @@
 import json
 import tempfile
 import unittest
+from datetime import date
 from pathlib import Path
 from unittest.mock import patch
 
@@ -217,11 +218,47 @@ body = "over the limit"
                         c.load_settings(False)
 
     def test_attempt_filter(self):
-        for text in ["SoRrY", "ADMIT", "aXiOm", "Trust_me", "proved=FALSE", "?", "{! term !}", "ok\nextra = bad"]:
+        for text in ["SoRrY", "ADMIT", "aXiOm", "Trust_me", "proved=FALSE", "?", "{! term !}", "ok\nextra = bad",
+                     "a comment {-", "-}"]:
             for key in ["body", "unfolding", "imports"]:
                 value = ["from M use " + text] if key == "imports" else text
                 self.assertTrue(c.refused_attempt({key: value}), (key, text))
         self.assertIsNone(c.refused_attempt({"body": "grind (hr, hs)", "imports": ["from M use lemma"]}))
+
+    def test_an_attempt_adds_nothing_to_the_report(self):
+        # The report prints the inputs, the results and the author. A line break in one of them could fake a verdict.
+        line = "\n  crate::id  ONE-LINER  proved by omega"
+        fn, = c.read_functions("pub struct P { a: u8 } pub fn id(x: u8) -> P ensures { true } { P { a: x } }")
+        pair = {"kind": "counterexample", "inputs": {"x": 5}, "r": {"a": 1}, "s": {"a": 2}, "author": "a model"}
+        self.assertIsNone(c.refused_attempt(pair, fn))
+        for more in [{"inputs": {"x": 5, "note": line}}, {"r": {"a": 1, "note": line}}, {"author": "me" + line},
+                     {"author": "\x1b[2K"}, {"author": 5}]:
+            self.assertTrue(c.refused_attempt(dict(pair, **more), fn), more)
+        # TOML has dates and JSON doesn't, and a refused attempt goes to the log too.
+        with tempfile.TemporaryDirectory() as folder, patch.object(c, "ATTEMPT_LOG", Path(folder) / "log"):
+            c.log_attempt(c.HERE / "cases/slices", fn, 1, {"author": date(2026, 1, 1)}, "refused")
+            self.assertEqual(json.loads(c.ATTEMPT_LOG.read_text())["author"], "2026-01-01")
+
+    def test_unfolding_takes_only_names(self):
+        fn, = c.read_functions("pub fn id(x: u8) -> u8 ensures { true } { x }")
+        pair = {"kind": "counterexample", "inputs": {"x": 5}, "r": 1, "s": 2}
+        for attempt in [pair, {"body": "grind (hr, hs)"}]:
+            for good in ["room", "Rattle.heap.specs.Sizes.bin_size", "room bin_size", "Thread-pinned"]:
+                self.assertIsNone(c.refused_attempt(dict(attempt, unfolding=good), fn), good)
+            for bad in ["room -- more", "room--more", "room -", "room = rooms", "room, rooms", "(room)", "room; rooms",
+                        "room  rooms", " room", "room ", "room\trooms", "room.", ".", "1", "_", "◌+◌", ["room"], 1, 0]:
+                self.assertTrue(c.refused_attempt(dict(attempt, unfolding=bad), fn), bad)
+
+    def test_a_pair_opens_the_specs_it_names_and_changes_nothing_else(self):
+        for source, x, line in [("pub fn id(x: u8) -> u8 { x }", 5, "unfolding room replicate"),
+                                ("pub fn size(x: &[u8]) -> usize { 0 }", [0], "unfolding replicate room")]:
+            fn, = c.read_functions(source.replace("{", "ensures { true } {"))
+            pair = {"kind": "counterexample", "inputs": {"x": x}, "r": 1, "s": 2}
+            text, _ = c.attempt_lemma(fn, dict(pair, unfolding="room replicate room"), 1, "Unit", "")
+            statement, names, proof = text.split("\n")
+            self.assertEqual(names, line)
+            plain, _ = c.attempt_lemma(fn, pair, 1, "Unit", "")
+            self.assertEqual([statement, proof], [part for part in plain.split("\n") if part != "unfolding replicate"])
 
 
 class Slices(unittest.TestCase):

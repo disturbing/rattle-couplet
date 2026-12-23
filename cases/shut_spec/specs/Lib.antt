@@ -1,0 +1,5 @@
+from Prim.Native.Nat use ℕ, ◌*◌
+
+-- A tactic only looks inside this if the proof names it on an `unfolding` line.
+unfoldable pub room : ℕ → ℕ
+room blocks = blocks * 16

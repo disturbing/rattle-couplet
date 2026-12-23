@@ -1,0 +1,20 @@
+from RattleGenerated.Prelude use ThisTarget
+mod Couplet ⦃this_target : ThisTarget⦄ where
+
+from RattleGenerated.Prelude use Bool, false, inl, inr, true, ℕ, ◌≡◌, ◌≢◌, ◌≤◌, ◌<◌, ◌⊎◌, refl
+from RattleDescriptions.Calls use ThisCall
+from RattleOwnership.Formula.Forms use Trivial
+from Rattle.bigger_fixed.contracts use bigger-ensures, bigger-requires
+from Prim.Native.Nat use suc, zero
+
+pub bigger-input {𝓁} : (ct : Trivial {𝓁}) (cc : ThisCall) → (3 < 256) × (7 < 256) × (bigger-requires ct cc (3) (7))
+bigger-input ct cc = (omega, omega, grind)
+
+pub bigger-allows-7 {𝓁} : (ct : Trivial {𝓁}) (cc : ThisCall) → (7 < 256) × (bigger-ensures ct cc (3) (7) 7)
+bigger-allows-7 ct cc = (omega, grind)
+
+pub bigger-refuses-3 {𝓁} : (ct : Trivial {𝓁}) (cc : ThisCall) → (3 < 256) × (bigger-ensures ct cc (3) (7) 3 → ⊥)
+bigger-refuses-3 ct cc = (omega, λ met. grind (met))
+
+pub bigger-no-others {𝓁} : (ct : Trivial {𝓁}) (cc : ThisCall) → ((other : ℕ) → other < 256 → bigger-ensures ct cc (3) (7) other → (other ≡ 7))
+bigger-no-others ct cc = (λ other fits met. grind (fits, met))
