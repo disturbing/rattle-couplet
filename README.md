@@ -314,7 +314,7 @@ When every strategy fails, Couplet tries the proof attempts in `attempts/<crate>
 at most 3 per function. An attempt is either a proof body for Couplet's own uniqueness statement, or a
 counterexample that Couplet's own confirm lemma checks, so an attempt can't change what is proved. Keep the
 body and unfolding to one line each. Imports are plain `from .. use ..` lines. Couplet refuses
-holes and words like `unproved` or `axiom` in any case before building. Every attempt and AnTT's answer goes to `work/attempts.log`. An accepted attempt counts only if
+holes, block comments and words like `unproved` or `axiom` in any case before building. Every attempt and AnTT's answer goes to `work/attempts.log`. An accepted attempt counts only if
 the final build passes. The attempts so far are in `attempts/`; no model API is called.
 
 ```toml
@@ -359,8 +359,9 @@ tests/run.sh
 ```
 
 It checks the cases and examples listed in [tests/expected.txt](tests/expected.txt), then runs the
-command-line tests, and fails if any verdict changes. `cases/decoy_module` has no functions to list, so
-the command-line tests check it. About eight minutes on a laptop.
+command-line tests, and fails if any verdict changes. `cases/decoy_module` has no functions to list and
+`cases/shut_spec` needs saved attempts, so the command-line tests check those two. About eight minutes on a
+laptop.
 
 ## License
 

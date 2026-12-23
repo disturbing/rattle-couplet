@@ -25,6 +25,9 @@ ONE-LINERs that were wrong before:
   a non-library dependency, has the word `file` or `include_str` anywhere but a comment on its
   own line. That is stricter than needed: a variable called `file` counts too. It is DRAFT too when Couplet
   can't tell what the crate is made of, say because a dependency has a build rule of its own.
+- A saved proof attempt that hid lemmas in a comment, its own or another function's. AnTT saw no lemma, so it gave
+  no error, and that passed for a proof. Now Couplet refuses block comments in an attempt. It also refuses extra
+  inputs and line breaks in the author's name, which could add a made-up line to the report.
 - A `spec` clause, or one about memory or IO, beside a plain `ensures`. Those are DRAFT now.
 
 Note, 2026-12-22: that last one changes a published verdict. `clauses::quiet` was ONE-LINER since 0.1.0 and is DRAFT now,

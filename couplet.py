@@ -2592,18 +2592,24 @@ def unknown_reason(failed, f):
 # ---------------------------------------------------------------- proof attempts for DRAFT
 
 # Words that skip a proof, or look like they might. An attempt that uses one is refused before it's built.
-BANNED = re.compile(r"unproved|axiom|postulate|proved\s*=\s*false|believe|sorry|admit|trust|\?|\{!", re.I)
+# A comment mark is here too: a lemma inside a comment gives no error, so it would pass for a proved one.
+BANNED = re.compile(r"unproved|axiom|postulate|proved\s*=\s*false|believe|sorry|admit|trust|\?|\{!|\{-|-\}", re.I)
 
 
 def valid_bytes(value):
     return isinstance(value, list) and all(type(b) is int and 0 <= b < 256 for b in value)
 
 
+def has_values(names, value):
+    """Whether an attempt gives each of these names a value of its type, and nothing more. The report prints them all."""
+    return isinstance(value, dict) and value.keys() == dict(names).keys() and all(is_value(t, value[n]) for n, t in names)
+
+
 def is_value(rust, value):
     """Whether a value from an attempts file has the shape of this type. AnTT checks its size."""
     ty = Ty(rust)
     if ty.fields:
-        return isinstance(value, dict) and all(is_value(t, value.get(name)) for name, t in ty.fields)
+        return has_values(ty.fields, value)
     return valid_bytes(value) if rust == SLICE else type(value) is (bool if rust == "bool" else int)
 
 
@@ -2617,12 +2623,12 @@ def refused_attempt(a, f=None):
             if ty == SLICE and not valid_bytes(inputs.get(name)):
                 return f"{name} needs a list of bytes"
     if f and a.get("kind") == "counterexample":
-        inputs = a.get("inputs")
-        if not isinstance(inputs, dict) or not all(is_value(t, inputs.get(name)) for name, t in f.params) \
-                or not all(is_value(f.ret, a.get(k)) for k in ("r", "s")):
-            return "a counterexample needs inputs, r and s, each with a value of its type"
+        if not has_values(f.params, a.get("inputs")) or not all(is_value(f.ret, a.get(k)) for k in ("r", "s")):
+            return "a counterexample needs the function's inputs, r and s, each with a value of its type and nothing more"
     elif f and "body" not in a:
         return "it has no body"
+    if not isinstance(a.get("author", ""), str) or not a.get("author", "").isprintable():
+        return "author has to be one line of plain text"
     imports = a.get("imports", [])
     if not isinstance(imports, list) or not all(
         isinstance(i, str) and re.fullmatch(r"from [A-Za-z0-9_.]+ use [^\r\n]+", i) for i in imports
@@ -2674,7 +2680,8 @@ def log_attempt(crate_dir, f, n, a, result):
     with ATTEMPT_LOG.open("a") as out:
         out.write(json.dumps({"time": time.strftime("%Y-%m-%d %H:%M"), "crate": str(module_path(crate_dir)),
                               "function": f.name, "attempt": n, "kind": a.get("kind", "unique"),
-                              **({"author": a["author"]} if a.get("author") else {}), "result": result}, ensure_ascii=False) + "\n")
+                              **({"author": a["author"]} if a.get("author") else {}), "result": result},
+                             ensure_ascii=False, default=str) + "\n")   # str: TOML has dates, JSON doesn't
 
 
 # ---------------------------------------------------------------- witnesses for COUPLET

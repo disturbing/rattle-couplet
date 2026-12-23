@@ -1,0 +1,9 @@
+#![targets("x86_64-linux")]
+
+// How many blocks of 16 bytes hold more than `size` bytes? The contract is loose: more blocks fit too.
+// Couplet can't see inside `room`, so it tries the saved attempt in attempts/. That one tries to hide its own lemma.
+pub fn hidden(size: u8) -> u8
+    ensures { size < specs.room result }
+{
+    16
+}
